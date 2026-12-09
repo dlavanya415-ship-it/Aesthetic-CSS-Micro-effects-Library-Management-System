@@ -4,18 +4,255 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Athenaeum — Library Management System</title>
-    <meta name="description" content="Library management workspace featuring CSS micro-interactions, aria-busy skeleton transitions, animated toast panels, strict edge-case input validation, and structured diagnostic logging." />
+    <meta
+      name="description"
+      content="Modular vanilla JavaScript Library Management System featuring real-time catalog filtering, book borrowing, CSS micro-interactions, edge-case validation, and non-crashing diagnostic error logging."
+    />
     <meta property="og:title" content="Athenaeum — Library Management System" />
-    <meta property="og:description" content="Library management workspace featuring CSS micro-interactions, aria-busy skeleton transitions, animated toast panels, strict edge-case input validation, and structured diagnostic logging." />
+    <meta
+      property="og:description"
+      content="Modular vanilla JavaScript Library Management System featuring real-time catalog filtering, book borrowing, CSS micro-interactions, edge-case validation, and non-crashing diagnostic error logging."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#catalog" class="brand-wordmark">Athenaeum</a>
+
+        <nav aria-label="Primary navigation" class="header-nav">
+          <a href="#catalog" class="nav-link">Catalog</a>
+          <a href="#register" class="nav-link">Register Book</a>
+          <a href="#diagnostics" class="nav-link">Diagnostics</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="refresh-catalog-btn"
+            class="btn btn-primary"
+            data-micro-press
+          >
+            Refresh Catalog
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section aria-labelledby="workspace-title" class="workspace-intro">
+        <div class="intro-row">
+          <div class="intro-copy">
+            <h1 id="workspace-title" class="page-title">
+              Library Catalog &amp; Circulation Desk
+            </h1>
+            <p class="page-subtitle">
+              Search holdings in real time, register validated volumes, manage circulation copies, and inspect non-crashing diagnostic events.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="restore-catalog-btn"
+            class="btn btn-secondary"
+            data-micro-press
+          >
+            Restore Default Catalog
+          </button>
+        </div>
+
+        <dl class="kpi-strip" aria-label="Catalog metrics">
+          <div class="kpi-item">
+            <dt class="kpi-label">Cataloged Titles</dt>
+            <dd id="metric-titles" class="kpi-value tabular-nums">0</dd>
+          </div>
+          <div class="kpi-item">
+            <dt class="kpi-label">Available Copies</dt>
+            <dd id="metric-available" class="kpi-value kpi-value--success tabular-nums">0</dd>
+          </div>
+          <div class="kpi-item">
+            <dt class="kpi-label">Borrowed Copies</dt>
+            <dd id="metric-borrowed" class="kpi-value kpi-value--warn tabular-nums">0</dd>
+          </div>
+          <div class="kpi-item">
+            <dt class="kpi-label">Diagnostic Events</dt>
+            <dd id="metric-logs" class="kpi-value tabular-nums">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="catalog" aria-labelledby="catalog-heading" class="catalog-section">
+        <div class="filter-bar">
+          <div class="search-field-wrap">
+            <label for="search-input" class="sr-only">Search by title or author</label>
+            <input
+              type="search"
+              id="search-input"
+              class="input"
+              placeholder="Search catalog by title or author..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="section-filter-wrap">
+            <label for="section-filter" class="sr-only">Filter by section</label>
+            <select id="section-filter" class="select">
+              <option value="All">All Sections</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-subheader">
+          <h2 id="catalog-heading" class="section-title">Holdings Directory</h2>
+          <p id="catalog-count" class="catalog-count tabular-nums" aria-live="polite">
+            0 titles displayed
+          </p>
+        </div>
+
+        <div
+          id="catalog-grid"
+          class="catalog-grid"
+          aria-busy="false"
+        ></div>
+      </section>
+
+      <div class="workbench-split">
+        <section id="register" aria-labelledby="register-heading" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="register-heading" class="panel-title">Register New Book</h2>
+              <p class="panel-subtitle">
+                Strict validation enforces non-empty strings, integer ranges, and type guards.
+              </p>
+            </div>
+          </div>
+
+          <form id="register-book-form" class="book-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field form-field--full">
+                <label for="book-title" class="field-label">Title</label>
+                <input
+                  type="text"
+                  id="book-title"
+                  name="title"
+                  class="input"
+                  placeholder="e.g. Introduction to Algorithms"
+                />
+                <p id="error-title" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="book-author" class="field-label">Author</label>
+                <input
+                  type="text"
+                  id="book-author"
+                  name="author"
+                  class="input"
+                  placeholder="e.g. Thomas H. Cormen"
+                />
+                <p id="error-author" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="book-section" class="field-label">Section</label>
+                <select id="book-section" name="section" class="select"></select>
+                <p id="error-section" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="book-copies" class="field-label">Copies (1–500)</label>
+                <input
+                  type="text"
+                  id="book-copies"
+                  name="copies"
+                  inputmode="numeric"
+                  class="input input--mono tabular-nums"
+                  value="3"
+                />
+                <p id="error-copies" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="book-year" class="field-label">Publication Year (1450–2030)</label>
+                <input
+                  type="text"
+                  id="book-year"
+                  name="year"
+                  inputmode="numeric"
+                  class="input input--mono tabular-nums"
+                  value="2024"
+                />
+                <p id="error-year" class="field-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                id="reset-form-btn"
+                class="btn btn-secondary"
+                data-micro-press
+              >
+                Clear Form
+              </button>
+              <button
+                type="submit"
+                id="submit-book-btn"
+                class="btn btn-dark"
+                data-micro-press
+              >
+                Add Book to Catalog
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section id="diagnostics" aria-labelledby="diagnostics-heading" class="panel panel--log">
+          <div class="panel-header panel-header--split">
+            <div>
+              <h2 id="diagnostics-heading" class="panel-title">Diagnostic Error Log</h2>
+              <p class="panel-subtitle">
+                Structured timestamps, codes, context, and root causes captured without crashing.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="clear-log-btn"
+              class="btn btn-secondary btn-sm"
+              data-micro-press
+              disabled
+            >
+              Clear Log
+            </button>
+          </div>
+
+          <div id="diagnostic-log-list" class="log-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Athenaeum Library Management System</span>
+        <span>Modular HTML5 · CSS3 Micro-Interactions · Non-Crashing Diagnostics</span>
+      </div>
+    </footer>
+
+    <aside
+      id="toast-viewport"
+      class="toast-viewport"
+      aria-label="Notifications"
+      aria-live="polite"
+      aria-atomic="false"
+    ></aside>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
-
