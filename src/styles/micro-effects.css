@@ -1,0 +1,209 @@
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --surface-canvas: #F8FAFC;
+  --surface-card: #FFFFFF;
+  --ink-primary: #0F172A;
+  --ink-muted: #475569;
+  --border-hairline: #E2E8F0;
+  --accent-primary: #1D4ED8;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono, code, pre {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   1. Tactile Pointer Press & Hover Elevation Micro-Interactions
+   ========================================================================== */
+
+[data-micro-press] {
+  transition:
+    transform 140ms var(--ease-settle),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 160ms var(--ease-settle),
+    opacity 140ms ease;
+  will-change: transform;
+  user-select: none;
+}
+
+[data-micro-press]:not(:disabled):not([aria-disabled='true']):hover {
+  transform: translateY(-1px);
+}
+
+[data-micro-press][data-micro-pressed='true']:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(0) scale(0.972);
+}
+
+.micro-elevate {
+  transition:
+    transform 180ms var(--ease-settle),
+    box-shadow 180ms var(--ease-settle),
+    border-color 180ms ease;
+  will-change: transform;
+}
+
+.micro-elevate:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 24px -10px rgba(15, 23, 42, 0.1),
+    0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  border-color: #CBD5E1;
+}
+
+/* ==========================================================================
+   2. Skeleton Shimmer & aria-busy Loading Transitions
+   ========================================================================== */
+
+@keyframes skeleton-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-line {
+  position: relative;
+  overflow: hidden;
+  background-color: #E2E8F0;
+  border-radius: 4px;
+}
+
+.skeleton-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.68) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: skeleton-sweep 1.25s ease-in-out infinite;
+}
+
+.catalog-region {
+  transition: opacity 180ms ease;
+}
+
+.catalog-region[aria-busy='true'] {
+  cursor: progress;
+}
+
+@keyframes catalog-card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.catalog-card-enter {
+  animation: catalog-card-reveal 200ms var(--ease-settle) both;
+}
+
+/* ==========================================================================
+   3. Custom Animated Toast Notification Panels
+   ========================================================================== */
+
+.toast-panel {
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  opacity: 0;
+  transition:
+    transform 200ms var(--ease-settle),
+    opacity 180ms ease;
+  will-change: transform, opacity;
+}
+
+.toast-panel[data-toast-state='entering'] {
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  opacity: 0;
+}
+
+.toast-panel[data-toast-state='visible'] {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.toast-panel[data-toast-state='exiting'] {
+  transform: translate3d(18px, 0, 0) scale(0.97);
+  opacity: 0;
+}
+
+@keyframes toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-progress-bar {
+  transform-origin: left center;
+  animation: toast-countdown var(--toast-duration, 4500ms) linear forwards;
+}
+
+.toast-panel:hover .toast-progress-bar {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   4. Accessibility: prefers-reduced-motion Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-micro-press],
+  .micro-elevate,
+  .catalog-region,
+  .toast-panel {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  [data-micro-press]:not(:disabled):not([aria-disabled='true']):hover,
+  [data-micro-press][data-micro-pressed='true'],
+  .micro-elevate:hover {
+    transform: none !important;
+  }
+
+  .skeleton-line::after,
+  .catalog-card-enter,
+  .toast-progress-bar {
+    animation: none !important;
+  }
+
+  .toast-panel[data-toast-state='entering'],
+  .toast-panel[data-toast-state='visible'] {
+    opacity: 1;
+    transform: none;
+  }
+}
